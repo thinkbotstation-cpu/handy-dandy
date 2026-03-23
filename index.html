@@ -1246,14 +1246,12 @@
 
         document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
-        // Contact form handler — logs enquiry to localStorage, shows confirmation
+        // Contact form handler — POSTs to /enquiries, falls back to localStorage if unreachable
         function handleSubmit(e) {
             e.preventDefault();
             const form = e.target;
 
             const enquiry = {
-                id: Date.now(),
-                timestamp: new Date().toISOString(),
                 name: form.name.value.trim(),
                 phone: form.phone.value.trim(),
                 email: form.email.value.trim(),
@@ -1261,16 +1259,32 @@
                 message: form.message.value.trim()
             };
 
-            // Save to localStorage
-            const enquiries = JSON.parse(localStorage.getItem('hd_enquiries') || '[]');
-            enquiries.push(enquiry);
-            localStorage.setItem('hd_enquiries', JSON.stringify(enquiries));
+            function showConfirmation() {
+                form.style.display = 'none';
+                document.getElementById('formConfirmation').style.display = 'block';
+            }
 
-            console.log('New enquiry logged:', enquiry);
+            function saveToLocalStorage(data) {
+                const stored = JSON.parse(localStorage.getItem('hd_enquiries') || '[]');
+                stored.push(Object.assign({ id: Date.now(), timestamp: new Date().toISOString() }, data));
+                localStorage.setItem('hd_enquiries', JSON.stringify(stored));
+            }
 
-            // Show confirmation, hide form
-            form.style.display = 'none';
-            document.getElementById('formConfirmation').style.display = 'block';
+            fetch('/enquiries', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(enquiry)
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Server error: ' + res.status);
+                console.log('Enquiry saved to server.');
+                showConfirmation();
+            })
+            .catch(err => {
+                console.warn('Server unreachable, saving to localStorage:', err.message);
+                saveToLocalStorage(enquiry);
+                showConfirmation();
+            });
         }
     </script>
 </body>

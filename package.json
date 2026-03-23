@@ -1,0 +1,12 @@
+{
+  "name": "handy-dandy",
+  "version": "0.2.0",
+  "description": "Handy & Dandy Repairs — handyman website with Express backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.1"
+  }
+}
