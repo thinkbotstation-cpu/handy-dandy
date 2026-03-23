@@ -730,7 +730,8 @@
         }
 
         .form-input,
-        .form-textarea {
+        .form-textarea,
+        .form-select {
             width: 100%;
             padding: 14px 16px;
             border: 2px solid var(--gray-200);
@@ -743,11 +744,43 @@
         }
 
         .form-input:focus,
-        .form-textarea:focus {
+        .form-textarea:focus,
+        .form-select:focus {
             outline: none;
             border-color: var(--yellow);
             box-shadow: 0 0 0 4px rgba(232, 185, 35, 0.1);
             background: var(--white);
+        }
+
+        .form-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231e2a3a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        /* Confirmation message */
+        .form-confirmation {
+            display: none;
+            text-align: center;
+            padding: 32px 16px;
+        }
+        .form-confirmation .confirm-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+        .form-confirmation h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+        .form-confirmation p {
+            color: var(--gray-600);
+            font-size: 0.95rem;
         }
 
         .form-textarea {
@@ -1120,20 +1153,43 @@
                     <form id="contactForm" onsubmit="handleSubmit(event)">
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label" for="name">Your Name</label>
+                                <label class="form-label" for="name">Your Name *</label>
                                 <input class="form-input" type="text" id="name" name="name" placeholder="John Smith" required>
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="email">Your Email</label>
-                                <input class="form-input" type="email" id="email" name="email" placeholder="john@email.com" required>
+                                <label class="form-label" for="phone">Phone Number *</label>
+                                <input class="form-input" type="tel" id="phone" name="phone" placeholder="021 000 0000" required>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="message">Your Message</label>
+                            <label class="form-label" for="email">Email Address</label>
+                            <input class="form-input" type="email" id="email" name="email" placeholder="john@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="service">Service Type *</label>
+                            <select class="form-select" id="service" name="service" required>
+                                <option value="" disabled selected>Select a service…</option>
+                                <option value="Gardening">Gardening</option>
+                                <option value="Tiles">Tiles</option>
+                                <option value="Fencing">Fencing</option>
+                                <option value="Landscaping">Landscaping</option>
+                                <option value="Gutter Cleaning">Gutter Cleaning</option>
+                                <option value="Water Blasting">Water Blasting</option>
+                                <option value="Painting">Painting</option>
+                                <option value="Other">Other / Not Listed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="message">Your Message *</label>
                             <textarea class="form-textarea" id="message" name="message" placeholder="Tell us about your project..." required></textarea>
                         </div>
                         <button type="submit" class="form-submit">Send Message →</button>
                     </form>
+                    <div class="form-confirmation" id="formConfirmation">
+                        <div class="confirm-icon">✅</div>
+                        <h3>Thanks, we'll be in touch!</h3>
+                        <p>We've received your enquiry and will get back to you as soon as possible.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1190,17 +1246,31 @@
 
         document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
-        // Contact form handler (non-functional placeholder)
+        // Contact form handler — logs enquiry to localStorage, shows confirmation
         function handleSubmit(e) {
             e.preventDefault();
-            const btn = e.target.querySelector('.form-submit');
-            btn.textContent = 'Message Sent ✓';
-            btn.style.background = '#22804a';
-            setTimeout(() => {
-                btn.innerHTML = 'Send Message →';
-                btn.style.background = '';
-                e.target.reset();
-            }, 2500);
+            const form = e.target;
+
+            const enquiry = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                name: form.name.value.trim(),
+                phone: form.phone.value.trim(),
+                email: form.email.value.trim(),
+                service: form.service.value,
+                message: form.message.value.trim()
+            };
+
+            // Save to localStorage
+            const enquiries = JSON.parse(localStorage.getItem('hd_enquiries') || '[]');
+            enquiries.push(enquiry);
+            localStorage.setItem('hd_enquiries', JSON.stringify(enquiries));
+
+            console.log('New enquiry logged:', enquiry);
+
+            // Show confirmation, hide form
+            form.style.display = 'none';
+            document.getElementById('formConfirmation').style.display = 'block';
         }
     </script>
 </body>
