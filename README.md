@@ -1,54 +1,47 @@
-# Handy & Dandy Repairs — Website
+# Handy & Dandy Repairs — v1.0.0
 
-A single-page tradesman website for **Handy & Dandy Repairs**, built from a business card.
+A client-ready demo website for a New Zealand handyman/repairs business. Built as a consulting pitch piece — single-page site with Express backend and admin dashboard.
 
-## Business Details
+## Features
 
-- **Business:** Handy & Dandy Repairs
-- **Tagline:** Your go-to neighborhood handyman
-- **Contact person:** Puspa
-- **Phone:** 000 000 0000
-- **Email:** something@gmail.com
-
-## Services
-
-Gardening · Tiles · Fencing · Landscaping · Gutter Cleaning · Water Blasting · Painting · And more
-
-## What it is
-
-A clean, modern single-page site (`index.html`) featuring:
-- Hero section with CTA
-- Services grid
-- Why choose us section
-- Contact section with enquiry form
-- Responsive mobile layout with sticky nav
-
-## Contact Form
-
-The form collects: Name, Phone, Email, Service type, and Message.
-
-On submit it:
-1. Shows a "Thanks, we'll be in touch!" confirmation inline
-2. Logs the enquiry to `localStorage` under the key `hd_enquiries` (array of objects)
-
-No backend required — just open `index.html` in a browser.
+- **Single-page site** (`index.html`) — hero, services grid, about section, service areas, contact form with toast notifications, mobile-responsive layout
+- **Express backend** (`server.js`) — enquiry persistence to JSON, health endpoint, CORS support
+- **Admin dashboard** (`admin.html`) — password-protected enquiry viewer with "Mark Contacted" tracking and auto-refresh
 
 ## How to run
 
-No build step needed. Just open in a browser:
-
 ```bash
-open index.html
-# or serve it statically:
-npx serve .
+npm install
+node server.js
 ```
 
-## What's left to build
+Open [http://localhost:8081](http://localhost:8081) to view the site.
 
-- **Email delivery** — send form submissions to the business email (Formspree, EmailJS, or a small backend)
-- **SMS alerts** — text Puspa when a new enquiry comes in
-- **Gallery / portfolio** — photo examples of past work
-- **Pricing guide** — rough cost estimates per service
-- **Google Maps embed** — show service area
-- **Review / testimonials section** — pull from Google Business
-- **Booking calendar** — let customers request a time slot
+## Admin dashboard
+
+Open [http://localhost:8081/admin.html](http://localhost:8081/admin.html) and enter password: `handy2024`
+
+The dashboard shows all enquiries submitted through the contact form. It auto-refreshes every 60 seconds.
+
+## API endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Server status, uptime, enquiry count |
+| `POST` | `/enquiries` | Submit a new enquiry (JSON body) |
+| `GET` | `/enquiries?key=admin123` | List all enquiries (auth required) |
+
+## Customisation
+
+- **Business details** — update name, phone, email in `index.html` contact section
+- **Services** — edit the services grid cards in `index.html`
+- **Service areas** — edit the area tags in the Service Areas section
+- **Photo** — replace `puspa.jpg` with the business owner's photo
+- **Colours** — modify CSS custom properties in `:root` (navy/yellow scheme)
+- **Admin password** — change `ADMIN_PASSWORD` in `admin.html` and `ADMIN_KEY` in `server.js`
+
+## Tech stack
+
+- Vanilla HTML/CSS/JS (no framework dependencies)
+- Express.js backend
+- JSON file storage (no database needed)

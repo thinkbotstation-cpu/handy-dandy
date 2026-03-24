@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Handy & Dandy Enquiries</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --navy: #1e2a3a;
+            --navy-dark: #141e2b;
+            --navy-light: #2a3a4e;
+            --yellow: #e8b923;
+            --yellow-light: #f0cb4f;
+            --white: #ffffff;
+            --gray-50: #f8f9fa;
+            --gray-200: #e0e2e6;
+            --gray-400: #9ca3af;
+            --gray-600: #6b7280;
+            --radius: 12px;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--navy);
+            min-height: 100vh;
+        }
+
+        /* Password gate */
+        .gate {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .gate-box {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 48px 40px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .gate-box h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        .gate-box p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+        .gate-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+        .gate-input:focus {
+            outline: none;
+            border-color: var(--yellow);
+        }
+        .gate-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--navy);
+            color: var(--white);
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .gate-btn:hover { background: var(--navy-light); }
+        .gate-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* Dashboard */
+        .dashboard { display: none; }
+        .dash-header {
+            background: var(--navy);
+            padding: 20px 24px;
+            border-bottom: 3px solid var(--yellow);
+        }
+        .dash-header-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .dash-title {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--white);
+            font-size: 1.2rem;
+        }
+        .dash-title span { color: var(--yellow); }
+        .dash-meta {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+        }
+        .dash-body {
+            max-width: 1000px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+        .dash-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            border: 1px solid var(--gray-200);
+            flex: 1;
+        }
+        .stat-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .enquiry-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--gray-200);
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+        .enquiry-card:hover { border-color: var(--yellow); }
+        .enquiry-card.contacted {
+            opacity: 0.6;
+            border-left: 4px solid #16a34a;
+        }
+        .enquiry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .enquiry-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .enquiry-service {
+            background: rgba(232, 185, 35, 0.15);
+            color: var(--navy);
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .enquiry-contact {
+            display: flex;
+            gap: 16px;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .enquiry-message {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        .enquiry-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .enquiry-time {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+        }
+        .contacted-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 2px solid var(--navy);
+            background: transparent;
+            color: var(--navy);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .contacted-btn:hover {
+            background: var(--navy);
+            color: var(--white);
+        }
+        .contacted-badge {
+            color: #16a34a;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--gray-400);
+        }
+        .empty-state span { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+        @media (max-width: 600px) {
+            .dash-stats { flex-direction: column; }
+            .gate-box { padding: 32px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Password Gate -->
+<div class="gate" id="gate">
+    <div class="gate-box">
+        <h1>🔒 Admin Access</h1>
+        <p>Enter the admin password to view enquiries.</p>
+        <form onsubmit="checkPassword(event)">
+            <input type="password" class="gate-input" id="gatePassword" placeholder="Password" autofocus>
+            <button type="submit" class="gate-btn">Unlock</button>
+        </form>
+        <div class="gate-error" id="gateError">Incorrect password. Try again.</div>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+    <div class="dash-header">
+        <div class="dash-header-inner">
+            <div class="dash-title">Handy <span>&</span> Dandy — Enquiries</div>
+            <div class="dash-meta" id="refreshMeta">Auto-refreshes every 60s</div>
+        </div>
+    </div>
+    <div class="dash-body">
+        <div class="dash-stats">
+            <div class="stat-card">
+                <div class="stat-num" id="statTotal">0</div>
+                <div class="stat-label">Total Enquiries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="statToday">0</div>
+                <div class="stat-label">Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="statContacted">0</div>
+                <div class="stat-label">Contacted</div>
+            </div>
+        </div>
+        <div id="enquiryList"></div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_PASSWORD = 'handy2024';
+    const API_KEY = 'admin123';
+    let contactedIds = JSON.parse(localStorage.getItem('hd_contacted') || '[]');
+
+    function checkPassword(e) {
+        e.preventDefault();
+        const pw = document.getElementById('gatePassword').value;
+        if (pw === ADMIN_PASSWORD) {
+            document.getElementById('gate').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            loadEnquiries();
+            setInterval(loadEnquiries, 60000);
+        } else {
+            document.getElementById('gateError').style.display = 'block';
+        }
+    }
+
+    function toggleContacted(id) {
+        const idx = contactedIds.indexOf(id);
+        if (idx === -1) {
+            contactedIds.push(id);
+        } else {
+            contactedIds.splice(idx, 1);
+        }
+        localStorage.setItem('hd_contacted', JSON.stringify(contactedIds));
+        renderEnquiries(window._lastEnquiries || []);
+    }
+
+    function formatDate(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) +
+               ' at ' + d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderEnquiries(enquiries) {
+        window._lastEnquiries = enquiries;
+        const list = document.getElementById('enquiryList');
+        const today = new Date().toDateString();
+        const todayCount = enquiries.filter(e => new Date(e.timestamp).toDateString() === today).length;
+
+        document.getElementById('statTotal').textContent = enquiries.length;
+        document.getElementById('statToday').textContent = todayCount;
+        document.getElementById('statContacted').textContent = contactedIds.filter(id => enquiries.some(e => e.id === id)).length;
+
+        if (enquiries.length === 0) {
+            list.innerHTML = '<div class="empty-state"><span>📭</span>No enquiries yet.</div>';
+            return;
+        }
+
+        // Show newest first
+        list.innerHTML = enquiries.slice().reverse().map(e => {
+            const isContacted = contactedIds.includes(e.id);
+            return `
+                <div class="enquiry-card ${isContacted ? 'contacted' : ''}">
+                    <div class="enquiry-header">
+                        <div class="enquiry-name">${esc(e.name)}</div>
+                        <div class="enquiry-service">${esc(e.service)}</div>
+                    </div>
+                    <div class="enquiry-contact">
+                        <span>📞 ${esc(e.phone)}</span>
+                        ${e.email ? '<span>✉️ ' + esc(e.email) + '</span>' : ''}
+                    </div>
+                    <div class="enquiry-message">${esc(e.message)}</div>
+                    <div class="enquiry-footer">
+                        <div class="enquiry-time">${formatDate(e.timestamp)}</div>
+                        ${isContacted
+                            ? '<span class="contacted-badge" onclick="toggleContacted(' + e.id + ')" style="cursor:pointer">✓ Contacted</span>'
+                            : '<button class="contacted-btn" onclick="toggleContacted(' + e.id + ')">Mark Contacted</button>'}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function esc(str) {
+        const d = document.createElement('div');
+        d.textContent = str || '';
+        return d.innerHTML;
+    }
+
+    function loadEnquiries() {
+        fetch('/enquiries?key=' + API_KEY)
+            .then(r => {
+                if (!r.ok) throw new Error('Unauthorized');
+                return r.json();
+            })
+            .then(renderEnquiries)
+            .catch(err => {
+                console.error('Failed to load enquiries:', err);
+                document.getElementById('enquiryList').innerHTML =
+                    '<div class="empty-state"><span>⚠️</span>Could not connect to server.<br>Make sure <code>node server.js</code> is running.</div>';
+            });
+        document.getElementById('refreshMeta').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString('en-NZ');
+    }
+</script>
+</body>
+</html>

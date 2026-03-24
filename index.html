@@ -4,9 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Handy & Dandy Repairs — Your Go-To Neighborhood Handyman</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Fallback if Google Fonts fails */
+        @font-face {
+            font-family: 'Inter';
+            src: local('Inter'), local('Helvetica Neue'), local('Arial');
+            font-display: swap;
+        }
+    </style>
     <style>
         *, *::before, *::after {
             margin: 0;
@@ -975,6 +984,98 @@
                 justify-content: center;
             }
         }
+
+        /* ── Toast Notifications ── */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            padding: 16px 24px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--white);
+            z-index: 9999;
+            transform: translateY(120%);
+            opacity: 0;
+            transition: all 0.4s ease;
+            max-width: 400px;
+            box-shadow: var(--shadow-xl);
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast-success {
+            background: #16a34a;
+        }
+        .toast-error {
+            background: #dc2626;
+        }
+
+        /* ── Back to Top ── */
+        .back-to-top {
+            position: fixed;
+            bottom: 32px;
+            left: 32px;
+            width: 48px;
+            height: 48px;
+            background: var(--navy);
+            color: var(--yellow);
+            border: 2px solid var(--yellow);
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .back-to-top:hover {
+            background: var(--yellow);
+            color: var(--navy);
+            transform: translateY(-3px);
+        }
+
+        /* ── Service Areas ── */
+        .service-areas {
+            background: var(--navy);
+            text-align: center;
+        }
+        .service-areas .section-label {
+            color: var(--yellow);
+        }
+        .service-areas .section-title {
+            color: var(--white);
+        }
+        .service-areas .section-subtitle {
+            color: rgba(255,255,255,0.6);
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .areas-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 32px;
+        }
+        .area-tag {
+            background: rgba(232, 185, 35, 0.12);
+            border: 1px solid rgba(232, 185, 35, 0.25);
+            color: var(--yellow);
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
     </style>
 </head>
 <body>
@@ -1118,6 +1219,23 @@
         </div>
     </section>
 
+    <!-- Service Areas -->
+    <section class="section service-areas" id="areas">
+        <div class="section-inner">
+            <div class="section-label">Where We Work</div>
+            <h2 class="section-title">Service Areas</h2>
+            <p class="section-subtitle">Serving homes and businesses across the greater region. If you're nearby, we'd love to help.</p>
+            <div class="areas-list fade-in">
+                <span class="area-tag">Auckland</span>
+                <span class="area-tag">Hamilton</span>
+                <span class="area-tag">Tauranga</span>
+                <span class="area-tag">Waikato</span>
+                <span class="area-tag">Bay of Plenty</span>
+                <span class="area-tag">& Surrounding Areas</span>
+            </div>
+        </div>
+    </section>
+
     <!-- Contact -->
     <section class="section contact" id="contact">
         <div class="section-inner">
@@ -1205,6 +1323,12 @@
         </div>
     </footer>
 
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
     <script>
         // Mobile menu toggle
         const toggle = document.getElementById('mobileToggle');
@@ -1223,17 +1347,22 @@
             });
         });
 
-        // Header scroll effect
+        // Header scroll effect + back-to-top visibility
         const header = document.getElementById('header');
+        const backToTop = document.getElementById('backToTop');
         window.addEventListener('scroll', () => {
             header.classList.toggle('scrolled', window.scrollY > 50);
+            backToTop.classList.toggle('visible', window.scrollY > 400);
         }, { passive: true });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
 
         // Fade-in on scroll
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry, index) => {
                 if (entry.isIntersecting) {
-                    // Stagger animation for grid items
                     const siblings = entry.target.parentElement.querySelectorAll('.fade-in');
                     const i = Array.from(siblings).indexOf(entry.target);
                     setTimeout(() => {
@@ -1246,10 +1375,21 @@
 
         document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
-        // Contact form handler — POSTs to /enquiries, falls back to localStorage if unreachable
+        // Toast notification
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast toast-' + type + ' show';
+            setTimeout(() => { toast.classList.remove('show'); }, 4000);
+        }
+
+        // Contact form handler — POSTs to /enquiries with toast feedback
         function handleSubmit(e) {
             e.preventDefault();
             const form = e.target;
+            const submitBtn = form.querySelector('.form-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
 
             const enquiry = {
                 name: form.name.value.trim(),
@@ -1258,11 +1398,6 @@
                 service: form.service.value,
                 message: form.message.value.trim()
             };
-
-            function showConfirmation() {
-                form.style.display = 'none';
-                document.getElementById('formConfirmation').style.display = 'block';
-            }
 
             function saveToLocalStorage(data) {
                 const stored = JSON.parse(localStorage.getItem('hd_enquiries') || '[]');
@@ -1277,13 +1412,18 @@
             })
             .then(res => {
                 if (!res.ok) throw new Error('Server error: ' + res.status);
-                console.log('Enquiry saved to server.');
-                showConfirmation();
+                showToast('Thanks! Your enquiry has been sent. We\'ll be in touch soon.', 'success');
+                form.reset();
             })
             .catch(err => {
                 console.warn('Server unreachable, saving to localStorage:', err.message);
                 saveToLocalStorage(enquiry);
-                showConfirmation();
+                showToast('Saved locally — we\'ll receive it when we\'re back online.', 'success');
+                form.reset();
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message →';
             });
         }
     </script>
