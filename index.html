@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Handy & Dandy Repairs — Your Go-To Neighborhood Handyman</title>
+    <meta name="description" content="Handy & Dandy Repairs — quality handyman services in Auckland, Hamilton, Tauranga & beyond. Gardening, tiling, fencing, painting, gutter cleaning & more. Free quotes.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1076,6 +1077,51 @@
             font-weight: 600;
             font-size: 0.95rem;
         }
+
+        /* ── Inline Form Validation ── */
+        .form-error {
+            color: #dc2626;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 4px;
+            display: none;
+        }
+        .form-group.invalid .form-input,
+        .form-group.invalid .form-textarea,
+        .form-group.invalid .form-select {
+            border-color: #dc2626;
+        }
+        .form-group.invalid .form-error {
+            display: block;
+        }
+
+        /* ── Floating Call Now CTA (mobile) ── */
+        .call-now-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 998;
+            background: var(--yellow);
+            color: var(--navy);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(232, 185, 35, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .call-now-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 28px rgba(232, 185, 35, 0.6);
+        }
+        @media (max-width: 768px) {
+            .call-now-fab { display: flex; }
+            .toast { bottom: 96px; right: 16px; left: 16px; max-width: none; }
+        }
     </style>
 </head>
 <body>
@@ -1273,15 +1319,18 @@
                             <div class="form-group">
                                 <label class="form-label" for="name">Your Name *</label>
                                 <input class="form-input" type="text" id="name" name="name" placeholder="John Smith" required>
+                                <div class="form-error">Please enter your name.</div>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="phone">Phone Number *</label>
                                 <input class="form-input" type="tel" id="phone" name="phone" placeholder="021 000 0000" required>
+                                <div class="form-error">Please enter your phone number.</div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="email">Email Address</label>
                             <input class="form-input" type="email" id="email" name="email" placeholder="john@email.com">
+                            <div class="form-error">Please enter a valid email address.</div>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="service">Service Type *</label>
@@ -1296,10 +1345,12 @@
                                 <option value="Painting">Painting</option>
                                 <option value="Other">Other / Not Listed</option>
                             </select>
+                            <div class="form-error">Please select a service type.</div>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="message">Your Message *</label>
                             <textarea class="form-textarea" id="message" name="message" placeholder="Tell us about your project..." required></textarea>
+                            <div class="form-error">Please enter a message.</div>
                         </div>
                         <button type="submit" class="form-submit">Send Message →</button>
                     </form>
@@ -1322,6 +1373,9 @@
             <div class="footer-copy">&copy; 2026 Handy & Dandy Repairs. All rights reserved.</div>
         </div>
     </footer>
+
+    <!-- Floating Call Now CTA (mobile) — TODO: replace 021-XXX-XXXX with real number -->
+    <a href="tel:021-XXX-XXXX" class="call-now-fab" aria-label="Call now">📞</a>
 
     <!-- Back to Top -->
     <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
@@ -1383,10 +1437,44 @@
             setTimeout(() => { toast.classList.remove('show'); }, 4000);
         }
 
+        // Inline form validation
+        function validateForm(form) {
+            let valid = true;
+            form.querySelectorAll('.form-group').forEach(g => g.classList.remove('invalid'));
+
+            const required = [
+                { id: 'name', check: v => v.trim().length > 0 },
+                { id: 'phone', check: v => v.trim().length > 0 },
+                { id: 'service', check: v => v.length > 0 },
+                { id: 'message', check: v => v.trim().length > 0 }
+            ];
+            required.forEach(({ id, check }) => {
+                const el = form.querySelector('#' + id);
+                if (!check(el.value)) {
+                    el.closest('.form-group').classList.add('invalid');
+                    valid = false;
+                }
+            });
+
+            const emailEl = form.querySelector('#email');
+            if (emailEl.value.trim() && !emailEl.validity.valid) {
+                emailEl.closest('.form-group').classList.add('invalid');
+                valid = false;
+            }
+            return valid;
+        }
+
+        // Clear inline errors on input
+        document.querySelectorAll('#contactForm .form-input, #contactForm .form-textarea, #contactForm .form-select').forEach(el => {
+            el.addEventListener('input', () => el.closest('.form-group').classList.remove('invalid'));
+            el.addEventListener('change', () => el.closest('.form-group').classList.remove('invalid'));
+        });
+
         // Contact form handler — POSTs to /enquiries with toast feedback
         function handleSubmit(e) {
             e.preventDefault();
             const form = e.target;
+            if (!validateForm(form)) return;
             const submitBtn = form.querySelector('.form-submit');
             submitBtn.disabled = true;
             submitBtn.textContent = 'Sending...';

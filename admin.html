@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin — Handy & Dandy Enquiries</title>
+    <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <style>
@@ -19,6 +20,7 @@
             --gray-200: #e0e2e6;
             --gray-400: #9ca3af;
             --gray-600: #6b7280;
+            --green: #16a34a;
             --radius: 12px;
         }
         body {
@@ -112,9 +114,29 @@
             font-size: 1.2rem;
         }
         .dash-title span { color: var(--yellow); }
+        .dash-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
         .dash-meta {
             color: rgba(255,255,255,0.5);
             font-size: 0.8rem;
+        }
+        .dash-logout {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.6);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dash-logout:hover {
+            border-color: rgba(255,255,255,0.5);
+            color: var(--white);
         }
         .dash-body {
             max-width: 1000px;
@@ -147,6 +169,47 @@
             font-weight: 600;
         }
 
+        /* Filter tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            padding: 8px 18px;
+            border-radius: 100px;
+            border: 2px solid var(--gray-200);
+            background: var(--white);
+            color: var(--gray-600);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-tab:hover {
+            border-color: var(--navy);
+            color: var(--navy);
+        }
+        .filter-tab.active {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: var(--white);
+        }
+        .filter-tab .count {
+            display: inline-block;
+            background: rgba(0,0,0,0.1);
+            padding: 1px 8px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            margin-left: 4px;
+        }
+        .filter-tab.active .count {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Enquiry cards */
         .enquiry-card {
             background: var(--white);
             border-radius: var(--radius);
@@ -156,9 +219,19 @@
             transition: border-color 0.2s;
         }
         .enquiry-card:hover { border-color: var(--yellow); }
-        .enquiry-card.contacted {
-            opacity: 0.6;
-            border-left: 4px solid #16a34a;
+        .enquiry-card.status-contacted {
+            border-left: 4px solid var(--green);
+        }
+        .enquiry-card.status-booked {
+            border-left: 4px solid #2563eb;
+        }
+        .enquiry-card.status-completed {
+            border-left: 4px solid var(--gray-400);
+            opacity: 0.7;
+        }
+        .enquiry-card.status-archived {
+            border-left: 4px solid var(--gray-200);
+            opacity: 0.5;
         }
         .enquiry-header {
             display: flex;
@@ -188,6 +261,14 @@
             margin-bottom: 12px;
             flex-wrap: wrap;
         }
+        .enquiry-contact a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .enquiry-contact a:hover {
+            color: var(--navy);
+            text-decoration: underline;
+        }
         .enquiry-message {
             color: var(--gray-600);
             font-size: 0.95rem;
@@ -205,27 +286,37 @@
             font-size: 0.8rem;
             color: var(--gray-400);
         }
-        .contacted-btn {
-            padding: 8px 16px;
+        .status-select {
+            padding: 6px 12px;
+            border: 2px solid var(--gray-200);
             border-radius: 8px;
-            border: 2px solid var(--navy);
-            background: transparent;
-            color: var(--navy);
             font-family: inherit;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            background: var(--white);
+            color: var(--navy);
+            transition: border-color 0.2s;
         }
-        .contacted-btn:hover {
-            background: var(--navy);
-            color: var(--white);
+        .status-select:focus {
+            outline: none;
+            border-color: var(--yellow);
         }
-        .contacted-badge {
-            color: #16a34a;
-            font-weight: 600;
-            font-size: 0.85rem;
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
+        .status-badge.new { background: #fef3c7; color: #92400e; }
+        .status-badge.contacted { background: #dcfce7; color: #166534; }
+        .status-badge.booked { background: #dbeafe; color: #1e40af; }
+        .status-badge.completed { background: #f3f4f6; color: #4b5563; }
+        .status-badge.archived { background: #e5e7eb; color: #9ca3af; }
+
         .empty-state {
             text-align: center;
             padding: 60px 24px;
@@ -233,9 +324,34 @@
         }
         .empty-state span { font-size: 3rem; display: block; margin-bottom: 12px; }
 
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--white);
+            background: var(--navy);
+            z-index: 9999;
+            transform: translateY(120%);
+            opacity: 0;
+            transition: all 0.35s ease;
+            max-width: 360px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
         @media (max-width: 600px) {
             .dash-stats { flex-direction: column; }
             .gate-box { padding: 32px 24px; }
+            .dash-header-inner { flex-direction: column; gap: 12px; text-align: center; }
+            .filter-tabs { justify-content: center; }
         }
     </style>
 </head>
@@ -244,13 +360,13 @@
 <!-- Password Gate -->
 <div class="gate" id="gate">
     <div class="gate-box">
-        <h1>🔒 Admin Access</h1>
-        <p>Enter the admin password to view enquiries.</p>
-        <form onsubmit="checkPassword(event)">
-            <input type="password" class="gate-input" id="gatePassword" placeholder="Password" autofocus>
+        <h1>Admin Access</h1>
+        <p>Enter the admin key to view enquiries.</p>
+        <form onsubmit="checkKey(event)">
+            <input type="password" class="gate-input" id="gateKey" placeholder="Admin key" autofocus>
             <button type="submit" class="gate-btn">Unlock</button>
         </form>
-        <div class="gate-error" id="gateError">Incorrect password. Try again.</div>
+        <div class="gate-error" id="gateError">Invalid admin key. Try again.</div>
     </div>
 </div>
 
@@ -259,122 +375,228 @@
     <div class="dash-header">
         <div class="dash-header-inner">
             <div class="dash-title">Handy <span>&</span> Dandy — Enquiries</div>
-            <div class="dash-meta" id="refreshMeta">Auto-refreshes every 60s</div>
+            <div class="dash-actions">
+                <div class="dash-meta" id="refreshMeta">Auto-refreshes every 60s</div>
+                <button class="dash-logout" onclick="logout()">Logout</button>
+            </div>
         </div>
     </div>
     <div class="dash-body">
         <div class="dash-stats">
             <div class="stat-card">
                 <div class="stat-num" id="statTotal">0</div>
-                <div class="stat-label">Total Enquiries</div>
+                <div class="stat-label">Total</div>
             </div>
             <div class="stat-card">
-                <div class="stat-num" id="statToday">0</div>
-                <div class="stat-label">Today</div>
+                <div class="stat-num" id="statNew">0</div>
+                <div class="stat-label">New</div>
             </div>
             <div class="stat-card">
                 <div class="stat-num" id="statContacted">0</div>
                 <div class="stat-label">Contacted</div>
             </div>
+            <div class="stat-card">
+                <div class="stat-num" id="statToday">0</div>
+                <div class="stat-label">Today</div>
+            </div>
         </div>
+
+        <div class="filter-tabs" id="filterTabs">
+            <button class="filter-tab active" data-filter="all">All</button>
+            <button class="filter-tab" data-filter="new">New</button>
+            <button class="filter-tab" data-filter="contacted">Contacted</button>
+            <button class="filter-tab" data-filter="booked">Booked</button>
+            <button class="filter-tab" data-filter="completed">Completed</button>
+            <button class="filter-tab" data-filter="archived">Archived</button>
+        </div>
+
         <div id="enquiryList"></div>
     </div>
 </div>
 
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
 <script>
-    const ADMIN_PASSWORD = 'handy2024';
-    const API_KEY = 'admin123';
-    let contactedIds = JSON.parse(localStorage.getItem('hd_contacted') || '[]');
+    let adminKey = '';
+    let currentFilter = 'all';
+    let allEnquiries = [];
+    let refreshInterval = null;
 
-    function checkPassword(e) {
+    // Toast
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show';
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // Auth gate — validates key against the server
+    function checkKey(e) {
         e.preventDefault();
-        const pw = document.getElementById('gatePassword').value;
-        if (pw === ADMIN_PASSWORD) {
-            document.getElementById('gate').style.display = 'none';
-            document.getElementById('dashboard').style.display = 'block';
-            loadEnquiries();
-            setInterval(loadEnquiries, 60000);
-        } else {
-            document.getElementById('gateError').style.display = 'block';
-        }
+        const key = document.getElementById('gateKey').value.trim();
+        if (!key) return;
+
+        fetch('/enquiries?key=' + encodeURIComponent(key))
+            .then(r => {
+                if (!r.ok) throw new Error('bad key');
+                return r.json();
+            })
+            .then(data => {
+                adminKey = key;
+                document.getElementById('gate').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                allEnquiries = data;
+                renderAll();
+                refreshInterval = setInterval(loadEnquiries, 60000);
+            })
+            .catch(() => {
+                document.getElementById('gateError').style.display = 'block';
+            });
     }
 
-    function toggleContacted(id) {
-        const idx = contactedIds.indexOf(id);
-        if (idx === -1) {
-            contactedIds.push(id);
-        } else {
-            contactedIds.splice(idx, 1);
-        }
-        localStorage.setItem('hd_contacted', JSON.stringify(contactedIds));
-        renderEnquiries(window._lastEnquiries || []);
+    function logout() {
+        adminKey = '';
+        allEnquiries = [];
+        if (refreshInterval) clearInterval(refreshInterval);
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('gate').style.display = 'flex';
+        document.getElementById('gateKey').value = '';
+        document.getElementById('gateError').style.display = 'none';
     }
 
-    function formatDate(iso) {
-        const d = new Date(iso);
-        return d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) +
-               ' at ' + d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' });
+    // Filter tabs
+    document.getElementById('filterTabs').addEventListener('click', e => {
+        const tab = e.target.closest('.filter-tab');
+        if (!tab) return;
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        renderList();
+    });
+
+    function loadEnquiries() {
+        fetch('/enquiries?key=' + encodeURIComponent(adminKey))
+            .then(r => {
+                if (!r.ok) throw new Error('Unauthorized');
+                return r.json();
+            })
+            .then(data => {
+                allEnquiries = data;
+                renderAll();
+            })
+            .catch(err => {
+                console.error('Failed to load enquiries:', err);
+                document.getElementById('enquiryList').innerHTML =
+                    '<div class="empty-state"><span>&#9888;&#65039;</span>Could not connect to server.</div>';
+            });
+        document.getElementById('refreshMeta').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString('en-NZ');
     }
 
-    function renderEnquiries(enquiries) {
-        window._lastEnquiries = enquiries;
-        const list = document.getElementById('enquiryList');
+    function renderAll() {
+        updateStats();
+        updateFilterCounts();
+        renderList();
+    }
+
+    function updateStats() {
         const today = new Date().toDateString();
-        const todayCount = enquiries.filter(e => new Date(e.timestamp).toDateString() === today).length;
+        document.getElementById('statTotal').textContent = allEnquiries.length;
+        document.getElementById('statNew').textContent = allEnquiries.filter(e => (e.status || 'new') === 'new').length;
+        document.getElementById('statContacted').textContent = allEnquiries.filter(e => e.status === 'contacted').length;
+        document.getElementById('statToday').textContent = allEnquiries.filter(e => new Date(e.createdAt || e.timestamp).toDateString() === today).length;
+    }
 
-        document.getElementById('statTotal').textContent = enquiries.length;
-        document.getElementById('statToday').textContent = todayCount;
-        document.getElementById('statContacted').textContent = contactedIds.filter(id => enquiries.some(e => e.id === id)).length;
+    function updateFilterCounts() {
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            const filter = tab.dataset.filter;
+            const count = filter === 'all' ? allEnquiries.length : allEnquiries.filter(e => (e.status || 'new') === filter).length;
+            const existing = tab.querySelector('.count');
+            if (existing) existing.remove();
+            const span = document.createElement('span');
+            span.className = 'count';
+            span.textContent = count;
+            tab.appendChild(span);
+        });
+    }
 
-        if (enquiries.length === 0) {
-            list.innerHTML = '<div class="empty-state"><span>📭</span>No enquiries yet.</div>';
+    function renderList() {
+        const list = document.getElementById('enquiryList');
+        let filtered = allEnquiries;
+        if (currentFilter !== 'all') {
+            filtered = allEnquiries.filter(e => (e.status || 'new') === currentFilter);
+        }
+
+        if (filtered.length === 0) {
+            const label = currentFilter === 'all' ? 'No enquiries yet.' : 'No ' + currentFilter + ' enquiries.';
+            list.innerHTML = '<div class="empty-state"><span>&#128237;</span>' + label + '</div>';
             return;
         }
 
-        // Show newest first
-        list.innerHTML = enquiries.slice().reverse().map(e => {
-            const isContacted = contactedIds.includes(e.id);
+        list.innerHTML = filtered.slice().reverse().map(e => {
+            const status = e.status || 'new';
+            const ts = e.createdAt || e.timestamp;
             return `
-                <div class="enquiry-card ${isContacted ? 'contacted' : ''}">
+                <div class="enquiry-card status-${esc(status)}">
                     <div class="enquiry-header">
-                        <div class="enquiry-name">${esc(e.name)}</div>
+                        <div>
+                            <span class="enquiry-name">${esc(e.name)}</span>
+                            <span class="status-badge ${esc(status)}">${esc(status)}</span>
+                        </div>
                         <div class="enquiry-service">${esc(e.service)}</div>
                     </div>
                     <div class="enquiry-contact">
-                        <span>📞 ${esc(e.phone)}</span>
-                        ${e.email ? '<span>✉️ ' + esc(e.email) + '</span>' : ''}
+                        <a href="tel:${esc(e.phone)}">&#128222; ${esc(e.phone)}</a>
+                        ${e.email ? '<a href="mailto:' + esc(e.email) + '">&#9993;&#65039; ' + esc(e.email) + '</a>' : ''}
                     </div>
                     <div class="enquiry-message">${esc(e.message)}</div>
                     <div class="enquiry-footer">
-                        <div class="enquiry-time">${formatDate(e.timestamp)}</div>
-                        ${isContacted
-                            ? '<span class="contacted-badge" onclick="toggleContacted(' + e.id + ')" style="cursor:pointer">✓ Contacted</span>'
-                            : '<button class="contacted-btn" onclick="toggleContacted(' + e.id + ')">Mark Contacted</button>'}
+                        <div class="enquiry-time">${formatDate(ts)}</div>
+                        <select class="status-select" onchange="updateStatus(${e.id}, this.value)">
+                            ${['new','contacted','booked','completed','archived'].map(s =>
+                                '<option value="' + s + '"' + (s === status ? ' selected' : '') + '>' + s.charAt(0).toUpperCase() + s.slice(1) + '</option>'
+                            ).join('')}
+                        </select>
                     </div>
                 </div>
             `;
         }).join('');
     }
 
+    function updateStatus(id, newStatus) {
+        fetch('/enquiries/' + id + '?key=' + encodeURIComponent(adminKey), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(r => {
+            if (!r.ok) throw new Error('Failed');
+            return r.json();
+        })
+        .then(data => {
+            const idx = allEnquiries.findIndex(e => e.id === id);
+            if (idx !== -1) allEnquiries[idx] = data.enquiry;
+            renderAll();
+            showToast('Status updated to ' + newStatus);
+        })
+        .catch(err => {
+            console.error('Status update failed:', err);
+            showToast('Failed to update status');
+            renderAll();
+        });
+    }
+
+    function formatDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        return d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) +
+               ' at ' + d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' });
+    }
+
     function esc(str) {
         const d = document.createElement('div');
         d.textContent = str || '';
         return d.innerHTML;
-    }
-
-    function loadEnquiries() {
-        fetch('/enquiries?key=' + API_KEY)
-            .then(r => {
-                if (!r.ok) throw new Error('Unauthorized');
-                return r.json();
-            })
-            .then(renderEnquiries)
-            .catch(err => {
-                console.error('Failed to load enquiries:', err);
-                document.getElementById('enquiryList').innerHTML =
-                    '<div class="empty-state"><span>⚠️</span>Could not connect to server.<br>Make sure <code>node server.js</code> is running.</div>';
-            });
-        document.getElementById('refreshMeta').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString('en-NZ');
     }
 </script>
 </body>
