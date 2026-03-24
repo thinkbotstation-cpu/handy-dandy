@@ -3,600 +3,721 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin — Handy & Dandy Enquiries</title>
+    <title>Admin — Handy & Dandy Repairs</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
         :root {
             --navy: #1e2a3a;
             --navy-dark: #141e2b;
             --navy-light: #2a3a4e;
             --yellow: #e8b923;
             --yellow-light: #f0cb4f;
+            --yellow-dark: #c99e1a;
             --white: #ffffff;
             --gray-50: #f8f9fa;
+            --gray-100: #f0f1f3;
             --gray-200: #e0e2e6;
             --gray-400: #9ca3af;
             --gray-600: #6b7280;
-            --green: #16a34a;
+            --green: #22c55e;
+            --blue: #3b82f6;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
             --radius: 12px;
         }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--gray-50);
             color: var(--navy);
-            min-height: 100vh;
+            background: var(--gray-50);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Password gate */
-        .gate {
+        /* ── Login Gate ── */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--navy-dark);
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            padding: 24px;
+            z-index: 9999;
         }
-        .gate-box {
+
+        .login-overlay.hidden { display: none; }
+
+        .login-box {
             background: var(--white);
-            border-radius: 16px;
+            border-radius: var(--radius);
             padding: 48px 40px;
             max-width: 400px;
-            width: 100%;
+            width: 90%;
             text-align: center;
-            border: 1px solid var(--gray-200);
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            box-shadow: var(--shadow-md);
         }
-        .gate-box h1 {
+
+        .login-box h1 {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 1.5rem;
             margin-bottom: 8px;
         }
-        .gate-box p {
+
+        .login-box h1 .amp { color: var(--yellow); }
+
+        .login-box p {
             color: var(--gray-600);
             font-size: 0.9rem;
             margin-bottom: 24px;
         }
-        .gate-input {
+
+        .login-box input {
             width: 100%;
-            padding: 14px 16px;
+            padding: 12px 16px;
             border: 2px solid var(--gray-200);
-            border-radius: 10px;
-            font-family: inherit;
+            border-radius: 8px;
             font-size: 1rem;
-            text-align: center;
-            margin-bottom: 16px;
+            font-family: inherit;
+            outline: none;
             transition: border-color 0.2s;
         }
-        .gate-input:focus {
-            outline: none;
-            border-color: var(--yellow);
-        }
-        .gate-btn {
+
+        .login-box input:focus { border-color: var(--yellow); }
+
+        .login-box button {
             width: 100%;
-            padding: 14px;
+            margin-top: 16px;
+            padding: 12px;
             background: var(--navy);
             color: var(--white);
             border: none;
-            border-radius: 10px;
-            font-family: inherit;
+            border-radius: 8px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s;
         }
-        .gate-btn:hover { background: var(--navy-light); }
-        .gate-error {
-            color: #dc2626;
+
+        .login-box button:hover { background: var(--navy-light); }
+
+        .login-error {
+            color: var(--red);
             font-size: 0.85rem;
             margin-top: 12px;
             display: none;
         }
 
-        /* Dashboard */
-        .dashboard { display: none; }
-        .dash-header {
+        /* ── Header ── */
+        .admin-header {
             background: var(--navy);
-            padding: 20px 24px;
             border-bottom: 3px solid var(--yellow);
+            padding: 0 24px;
         }
-        .dash-header-inner {
-            max-width: 1000px;
+
+        .admin-header-inner {
+            max-width: 1200px;
             margin: 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            height: 64px;
         }
-        .dash-title {
+
+        .admin-logo {
             font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
             color: var(--white);
-            font-size: 1.2rem;
+            text-decoration: none;
         }
-        .dash-title span { color: var(--yellow); }
-        .dash-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-        .dash-meta {
-            color: rgba(255,255,255,0.5);
-            font-size: 0.8rem;
-        }
-        .dash-logout {
-            background: none;
-            border: 1px solid rgba(255,255,255,0.2);
+
+        .admin-logo .amp { color: var(--yellow); }
+        .admin-logo .tag { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.75rem; color: var(--gray-400); margin-left: 12px; }
+
+        .admin-actions { display: flex; gap: 12px; align-items: center; }
+
+        .admin-actions a,
+        .admin-actions button {
             color: rgba(255,255,255,0.6);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 0.8rem;
+            text-decoration: none;
+            font-size: 0.85rem;
+            background: none;
+            border: none;
             cursor: pointer;
-            transition: all 0.2s;
+            font-family: inherit;
+            transition: color 0.2s;
         }
-        .dash-logout:hover {
-            border-color: rgba(255,255,255,0.5);
-            color: var(--white);
-        }
-        .dash-body {
-            max-width: 1000px;
-            margin: 32px auto;
+
+        .admin-actions a:hover,
+        .admin-actions button:hover { color: var(--white); }
+
+        .btn-logout { color: var(--yellow) !important; }
+
+        /* ── Stats Row ── */
+        .stats-row {
+            max-width: 1200px;
+            margin: 24px auto 0;
             padding: 0 24px;
-        }
-        .dash-stats {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
         }
+
         .stat-card {
             background: var(--white);
             border-radius: var(--radius);
             padding: 20px 24px;
-            border: 1px solid var(--gray-200);
-            flex: 1;
+            box-shadow: var(--shadow-sm);
         }
-        .stat-num {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--navy);
-        }
-        .stat-label {
-            font-size: 0.8rem;
-            color: var(--gray-400);
+
+        .stat-card .label {
+            font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            color: var(--gray-600);
             font-weight: 600;
         }
 
-        /* Filter tabs */
-        .filter-tabs {
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--navy);
+            margin-top: 4px;
+        }
+
+        .stat-card .value.yellow { color: var(--yellow-dark); }
+        .stat-card .value.blue { color: var(--blue); }
+        .stat-card .value.green { color: var(--green); }
+
+        /* ── Filter Tabs ── */
+        .filter-bar {
+            max-width: 1200px;
+            margin: 24px auto 0;
+            padding: 0 24px;
             display: flex;
             gap: 8px;
-            margin-bottom: 24px;
             flex-wrap: wrap;
         }
+
         .filter-tab {
-            padding: 8px 18px;
-            border-radius: 100px;
+            padding: 8px 20px;
+            border-radius: 999px;
             border: 2px solid var(--gray-200);
             background: var(--white);
-            color: var(--gray-600);
-            font-family: inherit;
             font-size: 0.85rem;
             font-weight: 600;
+            color: var(--gray-600);
             cursor: pointer;
+            font-family: inherit;
             transition: all 0.2s;
         }
-        .filter-tab:hover {
-            border-color: var(--navy);
-            color: var(--navy);
-        }
+
+        .filter-tab:hover { border-color: var(--navy); color: var(--navy); }
+
         .filter-tab.active {
             background: var(--navy);
             border-color: var(--navy);
             color: var(--white);
         }
+
         .filter-tab .count {
             display: inline-block;
             background: rgba(0,0,0,0.1);
+            border-radius: 999px;
             padding: 1px 8px;
-            border-radius: 100px;
             font-size: 0.75rem;
-            margin-left: 4px;
-        }
-        .filter-tab.active .count {
-            background: rgba(255,255,255,0.2);
+            margin-left: 6px;
         }
 
-        /* Enquiry cards */
+        .filter-tab.active .count { background: rgba(255,255,255,0.2); }
+
+        /* ── Enquiry Cards ── */
+        .cards-container {
+            max-width: 1200px;
+            margin: 20px auto 40px;
+            padding: 0 24px;
+            display: grid;
+            gap: 16px;
+        }
+
         .enquiry-card {
             background: var(--white);
             border-radius: var(--radius);
             padding: 24px;
-            border: 1px solid var(--gray-200);
-            margin-bottom: 16px;
-            transition: border-color 0.2s;
-        }
-        .enquiry-card:hover { border-color: var(--yellow); }
-        .enquiry-card.status-contacted {
-            border-left: 4px solid var(--green);
-        }
-        .enquiry-card.status-booked {
-            border-left: 4px solid #2563eb;
-        }
-        .enquiry-card.status-completed {
-            border-left: 4px solid var(--gray-400);
-            opacity: 0.7;
-        }
-        .enquiry-card.status-archived {
+            box-shadow: var(--shadow-sm);
             border-left: 4px solid var(--gray-200);
-            opacity: 0.5;
+            transition: box-shadow 0.2s;
         }
-        .enquiry-header {
+
+        .enquiry-card:hover { box-shadow: var(--shadow-md); }
+        .enquiry-card[data-status="new"] { border-left-color: var(--yellow); }
+        .enquiry-card[data-status="contacted"] { border-left-color: var(--blue); }
+        .enquiry-card[data-status="booked"] { border-left-color: var(--green); }
+        .enquiry-card[data-status="completed"] { border-left-color: var(--navy); }
+        .enquiry-card[data-status="archived"] { border-left-color: var(--gray-400); }
+
+        .card-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 12px;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .enquiry-name {
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-        .enquiry-service {
-            background: rgba(232, 185, 35, 0.15);
-            color: var(--navy);
-            padding: 4px 12px;
-            border-radius: 100px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-        .enquiry-contact {
-            display: flex;
             gap: 16px;
-            font-size: 0.9rem;
-            color: var(--gray-600);
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-        .enquiry-contact a {
-            color: inherit;
-            text-decoration: none;
-        }
-        .enquiry-contact a:hover {
-            color: var(--navy);
-            text-decoration: underline;
-        }
-        .enquiry-message {
-            color: var(--gray-600);
-            font-size: 0.95rem;
-            line-height: 1.6;
             margin-bottom: 12px;
         }
-        .enquiry-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .enquiry-time {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-        }
-        .status-select {
-            padding: 6px 12px;
-            border: 2px solid var(--gray-200);
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            background: var(--white);
-            color: var(--navy);
-            transition: border-color 0.2s;
-        }
-        .status-select:focus {
-            outline: none;
-            border-color: var(--yellow);
-        }
+
+        .card-name { font-size: 1.1rem; font-weight: 700; }
+
         .status-badge {
             display: inline-block;
-            padding: 3px 10px;
-            border-radius: 100px;
-            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
         }
-        .status-badge.new { background: #fef3c7; color: #92400e; }
-        .status-badge.contacted { background: #dcfce7; color: #166534; }
-        .status-badge.booked { background: #dbeafe; color: #1e40af; }
-        .status-badge.completed { background: #f3f4f6; color: #4b5563; }
-        .status-badge.archived { background: #e5e7eb; color: #9ca3af; }
+
+        .badge-new { background: #fef3c7; color: #92400e; }
+        .badge-contacted { background: #dbeafe; color: #1e40af; }
+        .badge-booked { background: #dcfce7; color: #166534; }
+        .badge-completed { background: #e0e7ff; color: #312e81; }
+        .badge-archived { background: var(--gray-100); color: var(--gray-600); }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            margin-bottom: 12px;
+        }
+
+        .card-meta span { display: flex; align-items: center; gap: 4px; }
+
+        .card-service {
+            display: inline-block;
+            background: var(--gray-100);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 12px;
+        }
+
+        .card-message {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .card-actions button {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: 2px solid var(--gray-200);
+            background: var(--white);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--navy);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .card-actions button:hover { border-color: var(--navy); background: var(--navy); color: var(--white); }
+
+        .card-actions .btn-next {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: var(--white);
+        }
+
+        .card-actions .btn-next:hover { background: var(--navy-light); border-color: var(--navy-light); }
+        .card-actions .btn-archive { color: var(--gray-600); border-color: var(--gray-200); }
+        .card-actions .btn-archive:hover { background: var(--gray-400); border-color: var(--gray-400); color: var(--white); }
+        .card-actions .btn-delete { color: var(--red); border-color: transparent; background: none; }
+        .card-actions .btn-delete:hover { background: #fef2f2; border-color: #fecaca; }
+        .card-actions .btn-print { color: var(--gray-600); border-color: transparent; background: none; }
+        .card-actions .btn-print:hover { background: var(--gray-100); border-color: var(--gray-200); }
+
+        .card-timestamp {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            margin-top: 12px;
+        }
 
         .empty-state {
             text-align: center;
-            padding: 60px 24px;
+            padding: 80px 24px;
             color: var(--gray-400);
+            font-size: 1.1rem;
         }
-        .empty-state span { font-size: 3rem; display: block; margin-bottom: 12px; }
 
-        /* Toast */
+        /* ── Print Styles ── */
+        @media print {
+            body { background: white; }
+            .admin-header, .stats-row, .filter-bar, .card-actions, .login-overlay, .toast { display: none !important; }
+            .cards-container { margin: 0; padding: 0; }
+            .enquiry-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; margin-bottom: 16px; }
+            .enquiry-card:hover { box-shadow: none; }
+            .print-sheet {
+                display: block !important;
+                padding: 40px;
+            }
+            .print-sheet h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 4px; }
+            .print-sheet .subtitle { color: var(--gray-600); margin-bottom: 24px; font-size: 0.9rem; }
+            .print-sheet table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+            .print-sheet th { text-align: left; padding: 8px 12px; background: var(--gray-100); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--gray-200); }
+            .print-sheet td { padding: 10px 12px; border-bottom: 1px solid var(--gray-200); font-size: 0.9rem; }
+            .print-sheet .notes-area { border: 1px solid var(--gray-200); border-radius: 8px; padding: 16px; min-height: 200px; }
+            .print-sheet .notes-area h3 { font-size: 0.85rem; color: var(--gray-600); margin-bottom: 8px; }
+            .no-print { display: none !important; }
+        }
+
+        .print-sheet { display: none; }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .card-top { flex-direction: column; gap: 8px; }
+            .card-meta { flex-direction: column; gap: 6px; }
+            .admin-header-inner { height: 56px; }
+            .admin-logo .tag { display: none; }
+        }
+
+        /* ── Toast ── */
         .toast {
             position: fixed;
-            bottom: 32px;
-            right: 32px;
-            padding: 14px 22px;
-            border-radius: 10px;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 8px;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 500;
             color: var(--white);
             background: var(--navy);
-            z-index: 9999;
-            transform: translateY(120%);
+            box-shadow: var(--shadow-md);
+            transform: translateY(100px);
             opacity: 0;
-            transition: all 0.35s ease;
-            max-width: 360px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-        }
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
+            transition: all 0.3s ease;
+            z-index: 9999;
         }
 
-        @media (max-width: 600px) {
-            .dash-stats { flex-direction: column; }
-            .gate-box { padding: 32px 24px; }
-            .dash-header-inner { flex-direction: column; gap: 12px; text-align: center; }
-            .filter-tabs { justify-content: center; }
-        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { background: var(--red); }
     </style>
 </head>
 <body>
 
-<!-- Password Gate -->
-<div class="gate" id="gate">
-    <div class="gate-box">
-        <h1>Admin Access</h1>
-        <p>Enter the admin key to view enquiries.</p>
-        <form onsubmit="checkKey(event)">
-            <input type="password" class="gate-input" id="gateKey" placeholder="Admin key" autofocus>
-            <button type="submit" class="gate-btn">Unlock</button>
+<!-- Login Gate -->
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <h1>Handy <span class="amp">&</span> Dandy</h1>
+        <p>Admin Dashboard — enter your admin key</p>
+        <form id="loginForm">
+            <input type="password" id="keyInput" placeholder="Admin key" autocomplete="off" autofocus>
+            <button type="submit">Sign In</button>
+            <div class="login-error" id="loginError">Invalid admin key. Please try again.</div>
         </form>
-        <div class="gate-error" id="gateError">Invalid admin key. Try again.</div>
     </div>
 </div>
 
-<!-- Dashboard -->
-<div class="dashboard" id="dashboard">
-    <div class="dash-header">
-        <div class="dash-header-inner">
-            <div class="dash-title">Handy <span>&</span> Dandy — Enquiries</div>
-            <div class="dash-actions">
-                <div class="dash-meta" id="refreshMeta">Auto-refreshes every 60s</div>
-                <button class="dash-logout" onclick="logout()">Logout</button>
-            </div>
+<!-- Header -->
+<header class="admin-header no-print">
+    <div class="admin-header-inner">
+        <div class="admin-logo">
+            Handy <span class="amp">&</span> Dandy
+            <span class="tag">Admin Dashboard</span>
+        </div>
+        <div class="admin-actions">
+            <a href="/">View Site</a>
+            <button onclick="location.reload()">Refresh</button>
+            <button class="btn-logout" onclick="logout()">Sign Out</button>
         </div>
     </div>
-    <div class="dash-body">
-        <div class="dash-stats">
-            <div class="stat-card">
-                <div class="stat-num" id="statTotal">0</div>
-                <div class="stat-label">Total</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-num" id="statNew">0</div>
-                <div class="stat-label">New</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-num" id="statContacted">0</div>
-                <div class="stat-label">Contacted</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-num" id="statToday">0</div>
-                <div class="stat-label">Today</div>
-            </div>
-        </div>
+</header>
 
-        <div class="filter-tabs" id="filterTabs">
-            <button class="filter-tab active" data-filter="all">All</button>
-            <button class="filter-tab" data-filter="new">New</button>
-            <button class="filter-tab" data-filter="contacted">Contacted</button>
-            <button class="filter-tab" data-filter="booked">Booked</button>
-            <button class="filter-tab" data-filter="completed">Completed</button>
-            <button class="filter-tab" data-filter="archived">Archived</button>
-        </div>
+<!-- Stats Row -->
+<div class="stats-row no-print" id="statsRow"></div>
 
-        <div id="enquiryList"></div>
-    </div>
-</div>
+<!-- Filter Tabs -->
+<div class="filter-bar no-print" id="filterBar"></div>
+
+<!-- Enquiry Cards -->
+<div class="cards-container" id="cardsContainer"></div>
+
+<!-- Print Job Sheet (hidden, populated dynamically) -->
+<div class="print-sheet" id="printSheet"></div>
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
 <script>
-    let adminKey = '';
-    let currentFilter = 'all';
-    let allEnquiries = [];
-    let refreshInterval = null;
+    // ── State ──
+    let adminKey = sessionStorage.getItem('hd_admin_key') || '';
+    let enquiries = [];
+    let activeFilter = 'all';
+    let refreshTimer = null;
 
-    // Toast
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        t.className = 'toast show';
-        setTimeout(() => t.classList.remove('show'), 3000);
+    const STATUSES = ['new', 'contacted', 'booked', 'completed'];
+    const STATUS_LABELS = { new: 'New', contacted: 'Contacted', booked: 'Booked', completed: 'Completed', archived: 'Archived' };
+    const NEXT_STATUS = { new: 'contacted', contacted: 'booked', booked: 'completed' };
+
+    // ── Login ──
+    const loginOverlay = document.getElementById('loginOverlay');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+
+    if (adminKey) {
+        tryLogin(adminKey, true);
     }
 
-    // Auth gate — validates key against the server
-    function checkKey(e) {
+    loginForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        const key = document.getElementById('gateKey').value.trim();
+        var key = document.getElementById('keyInput').value.trim();
         if (!key) return;
+        tryLogin(key, false);
+    });
 
+    function tryLogin(key, silent) {
         fetch('/enquiries?key=' + encodeURIComponent(key))
-            .then(r => {
-                if (!r.ok) throw new Error('bad key');
-                return r.json();
+            .then(function(res) {
+                if (!res.ok) throw new Error('Unauthorized');
+                return res.json();
             })
-            .then(data => {
+            .then(function(data) {
                 adminKey = key;
-                document.getElementById('gate').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'block';
-                allEnquiries = data;
-                renderAll();
-                refreshInterval = setInterval(loadEnquiries, 60000);
+                sessionStorage.setItem('hd_admin_key', key);
+                enquiries = data;
+                loginOverlay.classList.add('hidden');
+                render();
+                startAutoRefresh();
             })
-            .catch(() => {
-                document.getElementById('gateError').style.display = 'block';
+            .catch(function() {
+                if (!silent) {
+                    loginError.style.display = 'block';
+                    document.getElementById('keyInput').value = '';
+                    document.getElementById('keyInput').focus();
+                }
             });
     }
 
     function logout() {
+        sessionStorage.removeItem('hd_admin_key');
         adminKey = '';
-        allEnquiries = [];
-        if (refreshInterval) clearInterval(refreshInterval);
-        document.getElementById('dashboard').style.display = 'none';
-        document.getElementById('gate').style.display = 'flex';
-        document.getElementById('gateKey').value = '';
-        document.getElementById('gateError').style.display = 'none';
+        if (refreshTimer) clearInterval(refreshTimer);
+        loginOverlay.classList.remove('hidden');
+        loginError.style.display = 'none';
+        document.getElementById('keyInput').value = '';
+        document.getElementById('keyInput').focus();
     }
 
-    // Filter tabs
-    document.getElementById('filterTabs').addEventListener('click', e => {
-        const tab = e.target.closest('.filter-tab');
-        if (!tab) return;
-        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentFilter = tab.dataset.filter;
-        renderList();
-    });
-
-    function loadEnquiries() {
+    // ── Data ──
+    function fetchEnquiries() {
         fetch('/enquiries?key=' + encodeURIComponent(adminKey))
-            .then(r => {
-                if (!r.ok) throw new Error('Unauthorized');
-                return r.json();
+            .then(function(res) {
+                if (!res.ok) throw new Error('Unauthorized');
+                return res.json();
             })
-            .then(data => {
-                allEnquiries = data;
-                renderAll();
+            .then(function(data) {
+                enquiries = data;
+                render();
             })
-            .catch(err => {
-                console.error('Failed to load enquiries:', err);
-                document.getElementById('enquiryList').innerHTML =
-                    '<div class="empty-state"><span>&#9888;&#65039;</span>Could not connect to server.</div>';
-            });
-        document.getElementById('refreshMeta').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString('en-NZ');
+            .catch(function() { showToast('Failed to fetch enquiries', true); });
     }
 
-    function renderAll() {
-        updateStats();
-        updateFilterCounts();
-        renderList();
-    }
-
-    function updateStats() {
-        const today = new Date().toDateString();
-        document.getElementById('statTotal').textContent = allEnquiries.length;
-        document.getElementById('statNew').textContent = allEnquiries.filter(e => (e.status || 'new') === 'new').length;
-        document.getElementById('statContacted').textContent = allEnquiries.filter(e => e.status === 'contacted').length;
-        document.getElementById('statToday').textContent = allEnquiries.filter(e => new Date(e.createdAt || e.timestamp).toDateString() === today).length;
-    }
-
-    function updateFilterCounts() {
-        document.querySelectorAll('.filter-tab').forEach(tab => {
-            const filter = tab.dataset.filter;
-            const count = filter === 'all' ? allEnquiries.length : allEnquiries.filter(e => (e.status || 'new') === filter).length;
-            const existing = tab.querySelector('.count');
-            if (existing) existing.remove();
-            const span = document.createElement('span');
-            span.className = 'count';
-            span.textContent = count;
-            tab.appendChild(span);
-        });
-    }
-
-    function renderList() {
-        const list = document.getElementById('enquiryList');
-        let filtered = allEnquiries;
-        if (currentFilter !== 'all') {
-            filtered = allEnquiries.filter(e => (e.status || 'new') === currentFilter);
-        }
-
-        if (filtered.length === 0) {
-            const label = currentFilter === 'all' ? 'No enquiries yet.' : 'No ' + currentFilter + ' enquiries.';
-            list.innerHTML = '<div class="empty-state"><span>&#128237;</span>' + label + '</div>';
-            return;
-        }
-
-        list.innerHTML = filtered.slice().reverse().map(e => {
-            const status = e.status || 'new';
-            const ts = e.createdAt || e.timestamp;
-            return `
-                <div class="enquiry-card status-${esc(status)}">
-                    <div class="enquiry-header">
-                        <div>
-                            <span class="enquiry-name">${esc(e.name)}</span>
-                            <span class="status-badge ${esc(status)}">${esc(status)}</span>
-                        </div>
-                        <div class="enquiry-service">${esc(e.service)}</div>
-                    </div>
-                    <div class="enquiry-contact">
-                        <a href="tel:${esc(e.phone)}">&#128222; ${esc(e.phone)}</a>
-                        ${e.email ? '<a href="mailto:' + esc(e.email) + '">&#9993;&#65039; ' + esc(e.email) + '</a>' : ''}
-                    </div>
-                    <div class="enquiry-message">${esc(e.message)}</div>
-                    <div class="enquiry-footer">
-                        <div class="enquiry-time">${formatDate(ts)}</div>
-                        <select class="status-select" onchange="updateStatus(${e.id}, this.value)">
-                            ${['new','contacted','booked','completed','archived'].map(s =>
-                                '<option value="' + s + '"' + (s === status ? ' selected' : '') + '>' + s.charAt(0).toUpperCase() + s.slice(1) + '</option>'
-                            ).join('')}
-                        </select>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    function updateStatus(id, newStatus) {
+    function updateStatus(id, status) {
         fetch('/enquiries/' + id + '?key=' + encodeURIComponent(adminKey), {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: newStatus })
+            body: JSON.stringify({ status: status })
         })
-        .then(r => {
-            if (!r.ok) throw new Error('Failed');
-            return r.json();
+        .then(function(res) {
+            if (!res.ok) throw new Error('Failed');
+            return res.json();
         })
-        .then(data => {
-            const idx = allEnquiries.findIndex(e => e.id === id);
-            if (idx !== -1) allEnquiries[idx] = data.enquiry;
-            renderAll();
-            showToast('Status updated to ' + newStatus);
+        .then(function() {
+            var enq = enquiries.find(function(e) { return e.id === id; });
+            if (enq) enq.status = status;
+            render();
+            showToast('Status updated to ' + STATUS_LABELS[status]);
         })
-        .catch(err => {
-            console.error('Status update failed:', err);
-            showToast('Failed to update status');
-            renderAll();
+        .catch(function() { showToast('Failed to update status', true); });
+    }
+
+    function deleteEnquiry(id) {
+        if (!confirm('Delete this enquiry permanently?')) return;
+        fetch('/enquiries/' + id + '?key=' + encodeURIComponent(adminKey), { method: 'DELETE' })
+            .then(function(res) {
+                if (!res.ok) throw new Error('Failed');
+                return res.json();
+            })
+            .then(function() {
+                enquiries = enquiries.filter(function(e) { return e.id !== id; });
+                render();
+                showToast('Enquiry deleted');
+            })
+            .catch(function() { showToast('Failed to delete enquiry', true); });
+    }
+
+    // ── Print Job Sheet ──
+    function printJobSheet(id) {
+        var enq = enquiries.find(function(e) { return e.id === id; });
+        if (!enq) return;
+
+        var date = new Date(enq.createdAt || enq.timestamp).toLocaleDateString('en-NZ', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
         });
+
+        document.getElementById('printSheet').innerHTML =
+            '<h1>Handy &amp; Dandy Repairs — Job Sheet</h1>' +
+            '<div class="subtitle">Printed ' + new Date().toLocaleDateString('en-NZ') + '</div>' +
+            '<table>' +
+            '<tr><th>Customer</th><td>' + escapeHtml(enq.name) + '</td></tr>' +
+            '<tr><th>Phone</th><td>' + escapeHtml(enq.phone) + '</td></tr>' +
+            '<tr><th>Email</th><td>' + escapeHtml(enq.email || '\u2014') + '</td></tr>' +
+            '<tr><th>Service</th><td>' + escapeHtml(enq.service) + '</td></tr>' +
+            '<tr><th>Date</th><td>' + date + '</td></tr>' +
+            '<tr><th>Status</th><td>' + (STATUS_LABELS[enq.status] || enq.status || 'New') + '</td></tr>' +
+            '<tr><th>Message</th><td>' + escapeHtml(enq.message) + '</td></tr>' +
+            '</table>' +
+            '<div class="notes-area"><h3>Job Notes</h3></div>';
+
+        document.getElementById('cardsContainer').style.display = 'none';
+        window.print();
+        document.getElementById('cardsContainer').style.display = '';
+    }
+
+    // ── Rendering ──
+    function render() {
+        renderStats();
+        renderFilters();
+        renderCards();
+    }
+
+    function renderStats() {
+        var total = enquiries.length;
+        var newCount = enquiries.filter(function(e) { return getStatus(e) === 'new'; }).length;
+        var bookedCount = enquiries.filter(function(e) { return getStatus(e) === 'booked'; }).length;
+        var completedCount = enquiries.filter(function(e) { return getStatus(e) === 'completed'; }).length;
+
+        document.getElementById('statsRow').innerHTML =
+            '<div class="stat-card"><div class="label">Total Enquiries</div><div class="value">' + total + '</div></div>' +
+            '<div class="stat-card"><div class="label">New</div><div class="value yellow">' + newCount + '</div></div>' +
+            '<div class="stat-card"><div class="label">Booked</div><div class="value blue">' + bookedCount + '</div></div>' +
+            '<div class="stat-card"><div class="label">Completed</div><div class="value green">' + completedCount + '</div></div>';
+    }
+
+    function renderFilters() {
+        var counts = { all: enquiries.length };
+        STATUSES.forEach(function(s) {
+            counts[s] = enquiries.filter(function(e) { return getStatus(e) === s; }).length;
+        });
+
+        var tabs = [{ key: 'all', label: 'All' }].concat(
+            STATUSES.map(function(s) { return { key: s, label: STATUS_LABELS[s] }; })
+        );
+
+        document.getElementById('filterBar').innerHTML = tabs.map(function(t) {
+            return '<button class="filter-tab' + (activeFilter === t.key ? ' active' : '') + '" onclick="setFilter(\'' + t.key + '\')">' +
+                t.label + '<span class="count">' + (counts[t.key] || 0) + '</span></button>';
+        }).join('');
+    }
+
+    function renderCards() {
+        var filtered = activeFilter === 'all'
+            ? enquiries.filter(function(e) { return getStatus(e) !== 'archived'; })
+            : enquiries.filter(function(e) { return getStatus(e) === activeFilter; });
+
+        var sorted = filtered.slice().sort(function(a, b) {
+            return new Date(b.createdAt || b.timestamp).getTime() - new Date(a.createdAt || a.timestamp).getTime();
+        });
+
+        if (sorted.length === 0) {
+            document.getElementById('cardsContainer').innerHTML =
+                '<div class="empty-state">No enquiries' + (activeFilter !== 'all' ? ' with status \u201c' + STATUS_LABELS[activeFilter] + '\u201d' : '') + '</div>';
+            return;
+        }
+
+        document.getElementById('cardsContainer').innerHTML = sorted.map(function(enq) {
+            var status = getStatus(enq);
+            var dateStr = formatDate(enq.createdAt || enq.timestamp);
+            var next = NEXT_STATUS[status];
+
+            var actions = '';
+            if (next) {
+                actions += '<button class="btn-next" onclick="updateStatus(' + enq.id + ', \'' + next + '\')">Mark ' + STATUS_LABELS[next] + '</button>';
+            }
+            if (status !== 'archived') {
+                actions += '<button class="btn-archive" onclick="updateStatus(' + enq.id + ', \'archived\')">Archive</button>';
+            }
+            actions += '<button class="btn-print" onclick="printJobSheet(' + enq.id + ')">Print</button>';
+            actions += '<button class="btn-delete" onclick="deleteEnquiry(' + enq.id + ')">Delete</button>';
+
+            return '<div class="enquiry-card" data-status="' + status + '">' +
+                '<div class="card-top">' +
+                    '<div class="card-name">' + escapeHtml(enq.name) + '</div>' +
+                    '<span class="status-badge badge-' + status + '">' + (STATUS_LABELS[status] || status) + '</span>' +
+                '</div>' +
+                '<div class="card-meta">' +
+                    '<span>&#128222; ' + escapeHtml(enq.phone) + '</span>' +
+                    (enq.email ? '<span>&#9993; ' + escapeHtml(enq.email) + '</span>' : '') +
+                '</div>' +
+                '<div class="card-service">' + escapeHtml(enq.service) + '</div>' +
+                '<div class="card-message">' + escapeHtml(enq.message) + '</div>' +
+                '<div class="card-actions">' + actions + '</div>' +
+                '<div class="card-timestamp">Received ' + dateStr + '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    // ── Helpers ──
+    function getStatus(enq) {
+        if (enq.status) return enq.status;
+        if (enq.responded) return 'contacted';
+        return 'new';
     }
 
     function formatDate(iso) {
-        if (!iso) return '';
-        const d = new Date(iso);
+        if (!iso) return '\u2014';
+        var d = new Date(iso);
         return d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) +
-               ' at ' + d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' });
+            ' at ' + d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function esc(str) {
-        const d = document.createElement('div');
-        d.textContent = str || '';
-        return d.innerHTML;
+    function escapeHtml(str) {
+        var div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function setFilter(key) {
+        activeFilter = key;
+        renderFilters();
+        renderCards();
+    }
+
+    function showToast(msg, isError) {
+        var t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast' + (isError ? ' error' : '') + ' show';
+        setTimeout(function() { t.classList.remove('show'); }, 3000);
+    }
+
+    function startAutoRefresh() {
+        if (refreshTimer) clearInterval(refreshTimer);
+        refreshTimer = setInterval(fetchEnquiries, 60000);
     }
 </script>
 </body>

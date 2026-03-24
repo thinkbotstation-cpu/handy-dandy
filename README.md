@@ -1,12 +1,12 @@
 # Handy & Dandy Repairs — v1.1.0
 
-A client-ready demo website for a New Zealand handyman/repairs business. Built as a consulting pitch piece — single-page site with Express backend and admin dashboard.
+A client-ready website for a New Zealand handyman/repairs sole-trader. Single-page site with Express backend and admin dashboard for managing enquiries.
 
 ## Features
 
-- **Single-page site** (`index.html`) — hero, services grid, about section, service areas, contact form with inline validation & toast notifications, mobile-responsive layout, floating Call Now CTA
-- **Express backend** (`server.js`) — enquiry persistence to JSON, health endpoint, CORS support, status workflow
-- **Admin dashboard** (`admin.html`) — password-protected enquiry viewer with status management (new/contacted/booked/completed/archived), filter tabs, and auto-refresh
+- **Single-page site** (`index.html`) — hero, services grid, about section, service areas, contact form with toast notifications, mobile-responsive layout
+- **Express backend** (`server.js`) — enquiry persistence to JSON, status progression, health endpoint, CORS support
+- **Admin dashboard** (`admin.html`) — password-protected enquiry management with status progression, filtering, stats, print-to-job-sheet, auto-refresh
 
 ## How to run
 
@@ -22,33 +22,46 @@ Open [http://localhost:8081](http://localhost:8081) to view the site.
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `8081` | Server port |
-| `ADMIN_KEY` | `admin123` | Key for admin API access. **Set this in production.** |
+| `ADMIN_KEY` | `admin123` | Admin API key (change this in production!) |
+
+Example:
+
+```bash
+ADMIN_KEY=my-secret-key node server.js
+```
 
 ## Admin dashboard
 
-Open [http://localhost:8081/admin.html](http://localhost:8081/admin.html) and enter your `ADMIN_KEY` value.
+1. Open [http://localhost:8081/admin.html](http://localhost:8081/admin.html)
+2. Enter the admin key (default: `admin123`)
+3. Manage enquiries: view, update status, archive, delete, or print as job sheets
 
-The dashboard shows all enquiries submitted through the contact form. You can update each enquiry's status (new → contacted → booked → completed → archived). It auto-refreshes every 60 seconds.
+### Status progression
+
+Each enquiry moves through: **New** → **Contacted** → **Booked** → **Completed**, with an option to **Archive** at any stage.
 
 ## API endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/health` | Server status, uptime, enquiry count |
-| `POST` | `/enquiries` | Submit a new enquiry (JSON body) |
-| `GET` | `/enquiries?key=KEY` | List all enquiries (auth required) |
-| `PATCH` | `/enquiries/:id?key=KEY` | Update enquiry status (auth required) |
-| `DELETE` | `/enquiries/:id?key=KEY` | Delete an enquiry (auth required) |
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/health` | No | Server status, uptime, enquiry count |
+| `POST` | `/enquiries` | No | Submit a new enquiry (JSON body) |
+| `GET` | `/enquiries?key=KEY` | Yes | List all enquiries |
+| `PATCH` | `/enquiries/:id?key=KEY` | Yes | Update enquiry status |
+| `DELETE` | `/enquiries/:id?key=KEY` | Yes | Delete an enquiry |
+
+## Deployment
+
+1. Set the `ADMIN_KEY` environment variable to a strong, unique key
+2. Run with a process manager like pm2: `ADMIN_KEY=your-key pm2 start server.js --name handy-dandy`
+3. Put behind a reverse proxy (nginx/Caddy) with HTTPS for production use
 
 ## Customisation
 
-- **Business details** — update name, phone, email in `index.html` contact section
+- **Business details** — update name, phone, email in `index.html`
 - **Services** — edit the services grid cards in `index.html`
-- **Service areas** — edit the area tags in the Service Areas section
 - **Photo** — replace `puspa.jpg` with the business owner's photo
 - **Colours** — modify CSS custom properties in `:root` (navy/yellow scheme)
-- **Call Now button** — update the `tel:` href in the `.call-now-fab` link in `index.html`
-- **Admin key** — set `ADMIN_KEY` env var (defaults to `admin123` with a startup warning)
 
 ## Tech stack
 
